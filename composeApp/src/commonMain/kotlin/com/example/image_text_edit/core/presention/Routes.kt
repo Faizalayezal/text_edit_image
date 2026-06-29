@@ -1,0 +1,18 @@
+package com.example.image_text_edit.core.presention
+
+import kotlinx.serialization.Serializable
+
+
+sealed interface Route {
+
+    @Serializable
+    data object MemeGallery: Route
+
+    data class MemeEditor(
+        val templateId:String
+    ):Route
+
+
+
+
+}

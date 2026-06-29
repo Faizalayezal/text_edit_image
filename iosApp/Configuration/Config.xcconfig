@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=Image_text_edit
+PRODUCT_BUNDLE_IDENTIFIER=com.example.image_text_edit.Image_text_edit$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
