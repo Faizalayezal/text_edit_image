@@ -6,13 +6,12 @@ data class MemeEditorState(
     val templateSize: IntSize = IntSize.Zero,
     val isLeavingWithoutSaving: Boolean = false,
     val textBoxInteractionState: TextBoxInteractionState = TextBoxInteractionState.None,
-    val memeText: List<MemeText> = listOf(),
+    val memeTexts: List<MemeText> = listOf(),
     val hasLeftEditor: Boolean = false
-
 )
 
 sealed interface TextBoxInteractionState {
-    data object None : TextBoxInteractionState
-    data class Selected(val textBoxId: String) : TextBoxInteractionState
-    data class Editing(val textBoxId: String) : TextBoxInteractionState
+    data object None: TextBoxInteractionState
+    data class Selected(val textBoxId: String): TextBoxInteractionState
+    data class Editing(val textBoxId: String): TextBoxInteractionState
 }

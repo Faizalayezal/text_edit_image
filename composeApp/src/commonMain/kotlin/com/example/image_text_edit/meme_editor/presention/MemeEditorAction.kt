@@ -5,30 +5,27 @@ import androidx.compose.ui.unit.IntSize
 import com.example.image_text_edit.core.presention.MemeTemplate
 
 sealed interface MemeEditorAction {
+    data object OnGoBackClick: MemeEditorAction
+    data object OnConfirmLeaveWithoutSaving: MemeEditorAction
+    data object OnDismissLeaveWithoutSaving: MemeEditorAction
 
-    data object OnGoBackClick : MemeEditorAction
-    data object OnConfirmLeaveWithoutSaving : MemeEditorAction
-    data object OnDismissLeaveWithoutSaving : MemeEditorAction
+    data class OnSaveMemeClick(val memeTemplate: MemeTemplate): MemeEditorAction
+    data object OnTapOutsideSelectedText: MemeEditorAction
 
-    data class OnSaveMemeClick(val memeTemplate: MemeTemplate) : MemeEditorAction
-    data object OnTapOutSideSelectedText : MemeEditorAction
-
-    data object OnAddTextClick : MemeEditorAction
-    data class OnSelectMemeText(val id: String) : MemeEditorAction
-    data class OnEditMemeText(val id: String) : MemeEditorAction
-    data class OnMemeTextChange(val id: String, val text: String) : MemeEditorAction
-    data class OnDeleteMemeTextChange(val id: String) : MemeEditorAction
-
+    data object OnAddTextClick: MemeEditorAction
+    data class OnSelectMemeText(val id: String): MemeEditorAction
+    data class OnEditMemeText(val id: String): MemeEditorAction
+    data class OnMemeTextChange(val id: String, val text: String): MemeEditorAction
+    data class OnDeleteMemeTextClick(val id: String): MemeEditorAction
 
     data class OnMemeTextTransformChange(
         val id: String,
-        val offSet: Offset,
+        val offset: Offset,
         val rotation: Float,
         val scale: Float
-    ) : MemeEditorAction
+    ): MemeEditorAction
 
-    data class OnContainerSize(val size: IntSize) : MemeEditorAction
-
+    data class OnContainerSizeChange(val size: IntSize): MemeEditorAction
 }
 
 /*| data object      | data class           |

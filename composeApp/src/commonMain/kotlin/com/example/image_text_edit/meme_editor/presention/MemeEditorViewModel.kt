@@ -32,42 +32,36 @@ class MemeEditorViewModel(
     val state = _state
         .onStart {
             if (!hasLoadedInitialData) {
+                /** Load initial data here **/
                 hasLoadedInitialData = true
             }
-
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(
-                stopTimeoutMillis = 5000
-                /*collector gaya
-                5 sec wait karo
-                fir stop karo*/
-            ),
+            started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = MemeEditorState()
         )
-
 
     fun onAction(action: MemeEditorAction) {
         when (action) {
             MemeEditorAction.OnAddTextClick -> addText()
             MemeEditorAction.OnConfirmLeaveWithoutSaving -> confirmLeave()
-            is MemeEditorAction.OnContainerSize -> updateContainerSize(action.size)
-            is MemeEditorAction.OnDeleteMemeTextChange -> deleteMemeText(action.id)
-            MemeEditorAction.OnDismissLeaveWithoutSaving -> dismissLeaveConfirmDialog()
+            is MemeEditorAction.OnContainerSizeChange -> updateContainerSize(action.size)
+            is MemeEditorAction.OnDeleteMemeTextClick -> deleteMemeText(action.id)
+            MemeEditorAction.OnDismissLeaveWithoutSaving -> dismissConfirmLeaveDialog()
             is MemeEditorAction.OnEditMemeText -> editMemeText(action.id)
             MemeEditorAction.OnGoBackClick -> attemptToGoBack()
             is MemeEditorAction.OnMemeTextChange -> updateMemeText(action.id, action.text)
-            is MemeEditorAction.OnMemeTextTransformChange -> transFormMemeText(
+            is MemeEditorAction.OnMemeTextTransformChange -> transformMemeText(
                 id = action.id,
-                scale = action.scale,
+                offset = action.offset,
                 rotation = action.rotation,
-                offSet = action.offSet
+                scale = action.scale
             )
 
             is MemeEditorAction.OnSaveMemeClick -> saveMeme(action.memeTemplate)
             is MemeEditorAction.OnSelectMemeText -> selectMemeText(action.id)
-            MemeEditorAction.OnTapOutSideSelectedText -> unSelectMemText()
+            MemeEditorAction.OnTapOutsideSelectedText -> unselectMemeText()
         }
     }
 
@@ -79,7 +73,7 @@ class MemeEditorViewModel(
                         environment = getSystemResourceEnvironment(),
                         resource = memeTemplate.drawable
                     ),
-                    memeTexts = state.value.memeText,
+                    memeTexts = state.value.memeTexts,
                     templateSize = state.value.templateSize,
                     saveToStorageStrategy = storageStrategy
                 )
@@ -92,118 +86,87 @@ class MemeEditorViewModel(
         }
     }
 
-    private fun dismissLeaveConfirmDialog() {
-        _state.update {
-            it.copy(
-                isLeavingWithoutSaving = false
-            )
-        }
+    private fun dismissConfirmLeaveDialog() {
+        _state.update { it.copy(
+            isLeavingWithoutSaving = false
+        ) }
     }
 
     private fun confirmLeave() {
-        _state.update {
-            it.copy(
-                hasLeftEditor = true
-            )
-        }
+        _state.update { it.copy(
+            hasLeftEditor = true
+        ) }
     }
 
     private fun attemptToGoBack() {
-
-        if (state.value.memeText.isEmpty()) {
-
-            _state.update {
-                it.copy(
-                    hasLeftEditor = true
-                )
-            }
-
+        if(state.value.memeTexts.isEmpty()) {
+            _state.update { it.copy(
+                hasLeftEditor = true
+            ) }
         } else {
-            _state.update {
-                it.copy(
-                    isLeavingWithoutSaving = true
-                )
-            }
+            _state.update { it.copy(
+                isLeavingWithoutSaving = true
+            ) }
         }
     }
 
-    private fun transFormMemeText(
+    private fun transformMemeText(
         id: String,
-        scale: Float,
+        offset: Offset,
         rotation: Float,
-        offSet: Offset
+        scale: Float
     ) {
-
         _state.update {
             val (width, height) = it.templateSize
             it.copy(
-                memeText = it.memeText.map { memeText ->
+                memeTexts = it.memeTexts.map { memeText ->
                     if (memeText.id == id) {
                         memeText.copy(
-                            offsetRationX = offSet.x / width,
-                            offsetRationY = offSet.y / height,
-                            scale = scale,
-                            rotation = rotation
+                            offsetRatioX = offset.x / width,
+                            offsetRatioY = offset.y / height,
+                            rotation = rotation,
+                            scale = scale
                         )
                     } else memeText
-
-
                 }
             )
         }
     }
 
-    private fun unSelectMemText() {
+    private fun unselectMemeText() {
         _state.update {
             it.copy(
                 textBoxInteractionState = TextBoxInteractionState.None
             )
-
         }
-
     }
 
     @OptIn(ExperimentalUuidApi::class)
     private fun addText() {
         val id = Uuid.random().toString()
 
-      //  val templateSize = state.value.templateSize
-        /*val position = if (templateSize != IntSize.Zero) {
-            Offset(
-                x = templateSize.width * 0.25f,
-                y = templateSize.height * 0.25f
-            )
-        } else {
-            Offset(100f, 100f)
-
-        }*/
-        val memText = MemeText(
+        val memeText = MemeText(
             id = id,
             text = "TAP TO EDIT",
-            offsetRationX = 0.25f,//position.x,
-            offsetRationY = 0.25f//position.y //
+            offsetRatioX = 0.25f,
+            offsetRatioY = 0.25f,
         )
 
         _state.update {
             it.copy(
-                memeText = it.memeText + memText,
+                memeTexts = it.memeTexts + memeText,
                 textBoxInteractionState = TextBoxInteractionState.Selected(id)
             )
         }
-
-
     }
 
     private fun deleteMemeText(id: String) {
         _state.update {
             it.copy(
-                memeText = it.memeText.filter { memeText ->
-
+                memeTexts = it.memeTexts.filter { memeText ->
                     memeText.id != id
-
                 }
             )
-
         }
     }
 
@@ -212,21 +175,18 @@ class MemeEditorViewModel(
             it.copy(
                 textBoxInteractionState = TextBoxInteractionState.Selected(id)
             )
-
         }
     }
 
     private fun updateMemeText(id: String, text: String) {
-
         _state.update {
             it.copy(
-                memeText = it.memeText.map { memeText ->
+                memeTexts = it.memeTexts.map { memeText ->
                     if (memeText.id == id) {
                         memeText.copy(text = text)
                     } else memeText
                 }
             )
-
         }
     }
 
@@ -235,7 +195,6 @@ class MemeEditorViewModel(
             it.copy(
                 textBoxInteractionState = TextBoxInteractionState.Editing(id)
             )
-
         }
     }
 

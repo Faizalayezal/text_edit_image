@@ -37,7 +37,7 @@ fun NavigationRoot() {
             }
             MemeEditorRoot(
                 template = template,
-                onBackClick = {
+                onGoBack = {
                     navController.navigateUp()
                 }
             )

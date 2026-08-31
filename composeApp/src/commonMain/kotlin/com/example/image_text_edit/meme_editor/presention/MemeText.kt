@@ -7,8 +7,8 @@ data class MemeText(
     val id: String,
     val text: String,
     val fontSize: TextUnit = 36.sp,
-    val offsetRationX: Float = 0f,
-    val offsetRationY: Float = 0f,
+    val offsetRatioX: Float = 0f,
+    val offsetRatioY: Float = 0f,
     val rotation: Float = 0f,
-    val scale: Float = 1f,
+    val scale: Float = 1f
 )

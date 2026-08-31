@@ -41,8 +41,8 @@ class MemeRenderCalculator(
     ): ScaledMemeText {
         val (scaleX, scaleY, bitmapScale) = scaleFactors
         val scaledOffset = Offset(
-            x = (memeText.offsetRationX * templateSize.width) * scaleX,
-            y = (memeText.offsetRationY * templateSize.height) * scaleY,
+            x = (memeText.offsetRatioX * templateSize.width) * scaleX,
+            y = (memeText.offsetRatioY * templateSize.height) * scaleY,
         )
 
         val textPaddingPx = TEXT_PADDING_DP * density

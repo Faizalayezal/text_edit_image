@@ -3,6 +3,7 @@ package com.example.image_text_edit.meme_editor.presention
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.adaptive.currentWindowSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,16 +48,14 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MemeEditorRoot(
     template: MemeTemplate,
-    onBackClick: () -> Unit,
+    onGoBack: () -> Unit,
     viewModel: MemeEditorViewModel = koinViewModel()
 ) {
-
     val state by viewModel.state.collectAsStateWithLifecycle()
+
     LaunchedEffect(state.hasLeftEditor) {
-
-        if (state.hasLeftEditor) {
-
-            onBackClick()
+        if(state.hasLeftEditor) {
+            onGoBack()
         }
     }
 
@@ -63,7 +63,6 @@ fun MemeEditorRoot(
         template = template,
         state = state,
         onAction = viewModel::onAction
-
     )
 }
 
@@ -72,99 +71,101 @@ fun MemeEditorRoot(
 fun MemeEditorScreen(
     template: MemeTemplate,
     state: MemeEditorState,
-    onAction: (MemeEditorAction) -> Unit
+    onAction: (MemeEditorAction) -> Unit,
 ) {
-
-    BackHandler(enabled = !state.isLeavingWithoutSaving) {
-
-
+    BackHandler(
+        enabled = !state.isLeavingWithoutSaving
+    ) {
         onAction(MemeEditorAction.OnGoBackClick)
     }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
                 detectTapGestures {
-                    onAction(MemeEditorAction.OnTapOutSideSelectedText)
+                    onAction(MemeEditorAction.OnTapOutsideSelectedText)
                 }
             },
         bottomBar = {
             BottomBar(
-                onSaveClick = {
-                    onAction(MemeEditorAction.OnSaveMemeClick(template))
-
-                },
                 onAddTextClick = {
                     onAction(MemeEditorAction.OnAddTextClick)
-
+                },
+                onSaveClick = {
+                    onAction(MemeEditorAction.OnSaveMemeClick(template))
                 }
             )
         }
     ) { innerPadding ->
-
         Box(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
+            val windowSize = currentWindowSize()
             Box {
-
                 Image(
                     painter = painterResource(template.drawable),
                     contentDescription = null,
-                    modifier = Modifier.fillMaxWidth().onSizeChanged {
-                        onAction(MemeEditorAction.OnContainerSize(it))
-                    },
-                    contentScale = ContentScale.FillWidth
+                    modifier = Modifier
+                        .then(
+                            if(windowSize.width > windowSize.height) {
+                                Modifier.fillMaxHeight()
+                            } else Modifier.fillMaxWidth()
+                        )
+                        .onSizeChanged {
+                            onAction(MemeEditorAction.OnContainerSizeChange(it))
+                        },
+                    contentScale = if(windowSize.width > windowSize.height) {
+                        ContentScale.FillHeight
+                    } else ContentScale.FillWidth
                 )
                 DraggableContainer(
-                    children = state.memeText,
+                    children = state.memeTexts,
                     textBoxInteractionState = state.textBoxInteractionState,
-                    onChildTransformChange = { id, offset, rotation, scale ->
-                        onAction(
-                            MemeEditorAction.OnMemeTextTransformChange(
-                                id,
-                                offset,
-                                rotation,
-                                scale
-                            )
-                        )
+                    onChildTransformChanged = { id, offset, rotation, scale ->
+                        onAction(MemeEditorAction.OnMemeTextTransformChange(
+                            id = id,
+                            offset = offset,
+                            rotation = rotation,
+                            scale = scale
+                        ))
                     },
-                    onChildClick = { id ->
-                        onAction(MemeEditorAction.OnSelectMemeText(id))
+                    onChildClick = {
+                        onAction(MemeEditorAction.OnSelectMemeText(it))
                     },
-                    onChildDoubleClick = { id ->
-                        onAction(MemeEditorAction.OnEditMemeText(id))
+                    onChildDoubleClick = {
+                        onAction(MemeEditorAction.OnEditMemeText(it))
                     },
                     onChildTextChange = { id, text ->
                         onAction(MemeEditorAction.OnMemeTextChange(id, text))
                     },
-                    onChildDeleteClick = { id ->
-                        onAction(MemeEditorAction.OnDeleteMemeTextChange(id))
+                    onChildDeleteClick = {
+                        onAction(MemeEditorAction.OnDeleteMemeTextClick(it))
                     },
-                    modifier = Modifier.matchParentSize()
+                    modifier = Modifier
+                        .matchParentSize()
                 )
             }
 
             IconButton(
                 onClick = {
-
                     onAction(MemeEditorAction.OnGoBackClick)
                 },
-                modifier = Modifier.align(Alignment.TopStart)
-
+                modifier = Modifier
+                    .align(Alignment.TopStart)
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back"
                 )
             }
-
-
         }
     }
-    if (state.isLeavingWithoutSaving) {
+
+    if(state.isLeavingWithoutSaving) {
         ConfirmationDialog(
             config = ConfirmationDialogConfig(
                 title = stringResource(Res.string.leave_editor_title),
@@ -172,30 +173,24 @@ fun MemeEditorScreen(
                 confirmButtonText = stringResource(Res.string.leave),
                 cancelButtonText = stringResource(Res.string.cancel),
                 confirmButtonColor = MaterialTheme.colorScheme.secondary
-
             ),
-            onDismiss = {
-                onAction(MemeEditorAction.OnDismissLeaveWithoutSaving)
-
-            },
             onConfirm = {
-
                 onAction(MemeEditorAction.OnConfirmLeaveWithoutSaving)
             },
+            onDismiss = {
+                onAction(MemeEditorAction.OnDismissLeaveWithoutSaving)
+            }
         )
     }
-
-
 }
 
-@Composable
 @Preview
+@Composable
 private fun Preview() {
-
     MemeCreatorTheme {
         MemeEditorScreen(
             template = MemeTemplate(
-                id = "meme tem",
+                id = "meme_template_01",
                 drawable = Res.drawable.meme_template_01
             ),
             state = MemeEditorState(),

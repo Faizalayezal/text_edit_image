@@ -23,27 +23,24 @@ fun BottomBar(
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     Row(
-        modifier = modifier.padding(16.dp).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = 16.dp, alignment = Alignment.End)
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)
     ) {
         OutlinedButton(
             onClick = onAddTextClick
         ) {
-            Text("Add Text")
+            Text("Add text")
         }
-
         Button(
             onClick = onSaveClick,
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White
+                contentColor = Color.White
             )
         ) {
-
             Text("Save meme")
-
         }
-
     }
 }
