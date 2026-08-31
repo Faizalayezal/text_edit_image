@@ -16,7 +16,7 @@ sealed interface MemeEditorAction {
     data object OnAddTextClick : MemeEditorAction
     data class OnSelectMemeText(val id: String) : MemeEditorAction
     data class OnEditMemeText(val id: String) : MemeEditorAction
-    data class OnMemeTextChange(val id: String, val t3ext: String) : MemeEditorAction
+    data class OnMemeTextChange(val id: String, val text: String) : MemeEditorAction
     data class OnDeleteMemeTextChange(val id: String) : MemeEditorAction
 
 

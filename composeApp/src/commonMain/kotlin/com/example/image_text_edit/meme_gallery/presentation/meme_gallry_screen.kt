@@ -1,4 +1,4 @@
-package com.example.image_text_edit.meme_gallry.presention
+package com.example.image_text_edit.meme_gallery.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

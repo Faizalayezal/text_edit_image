@@ -15,8 +15,8 @@ import com.example.image_text_edit.meme_editor.presention.util.rememberStrokeTex
 @Composable
 fun OutlineImpactText(
     text: String,
-    strokeTextStyle: TextStyle,
-    fillTextStyle: TextStyle,
+    strokeTextStyle: TextStyle=TextStyle.Default,
+    fillTextStyle: TextStyle= TextStyle.Default,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -34,14 +34,12 @@ fun OutlineImpactText(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = false)
 @Composable
-fun OutlineImpactTextPreview(
-
-) {
+fun OutlineImpactTextPreview() {
     MemeCreatorTheme {
         OutlineImpactText(
-            text = "hello ww",
+            text = "hello",
             fillTextStyle = rememberFillTextStyle(),
             strokeTextStyle = rememberStrokeTextStyle()
 

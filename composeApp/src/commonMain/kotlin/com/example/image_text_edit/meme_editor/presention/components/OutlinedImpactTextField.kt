@@ -58,8 +58,14 @@ fun OutlinedImpactTextField(
                 text = text,
                 style = strokeTextStyle
             )
-            innerTextField()
 
+            /*text editing
+            ├── cursor
+            ├── selection
+            ├── IME/keyboard
+            └── actual text rendering
+            ↓*/
+            innerTextField()
 
         },
         modifier = modifier

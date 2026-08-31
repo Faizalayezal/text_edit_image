@@ -8,6 +8,7 @@ sealed interface Route {
     @Serializable
     data object MemeGallery: Route
 
+    @Serializable
     data class MemeEditor(
         val templateId:String
     ):Route

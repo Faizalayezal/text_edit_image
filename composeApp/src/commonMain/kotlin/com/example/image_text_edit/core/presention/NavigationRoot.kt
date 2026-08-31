@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.image_text_edit.meme_editor.presention.MemeEditorRoot
-import com.example.image_text_edit.meme_gallry.presention.MemeGalleryScreen
+import com.example.image_text_edit.meme_gallery.presentation.MemeGalleryScreen
 
 @Composable
 fun NavigationRoot() {
@@ -36,7 +36,10 @@ fun NavigationRoot() {
                 }
             }
             MemeEditorRoot(
-                templete = template
+                template = template,
+                onBackClick = {
+                    navController.navigateUp()
+                }
             )
         }
 

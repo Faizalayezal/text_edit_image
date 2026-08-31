@@ -40,6 +40,7 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.preview)
+            implementation(compose.materialIconsExtended)
 
             implementation(libs.material3.adaptive)
             implementation(libs.material3.adaptive.layout)

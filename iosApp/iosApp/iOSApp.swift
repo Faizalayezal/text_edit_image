@@ -5,9 +5,9 @@ import ComposeApp
 struct iOSApp: App {
 
     init(){
-
-InitKoinKt.doInitKoin()
+        InitKoinKt.doInitKoin()
     }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

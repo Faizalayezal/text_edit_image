@@ -31,7 +31,8 @@ fun rememberStrokeTextStyle(
         fontFamily,
         strokeColor,
         strokeWidth,
-        textAlign
+        textAlign,
+        density
     ) {
         TextStyle(
             color = strokeColor,
